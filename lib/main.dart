@@ -1,1 +1,839 @@
+import 'package:flutter/material.dart';
 
+void main() => runApp(const ZexoGrammApp());
+
+const Color bg = Color(0xFF0B1024);
+const Color panel = Color(0xFF171F3D);
+const Color purple = Color(0xFF815BFF);
+const Color blue = Color(0xFF397BFF);
+const Color muted = Color(0xFF9AA6C8);
+const Color gold = Color(0xFFFFC857);
+
+class ZexoGrammApp extends StatelessWidget {
+  const ZexoGrammApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'ZexoGramm',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: bg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: purple,
+          brightness: Brightness.dark,
+          surface: panel,
+        ),
+        useMaterial3: true,
+      ),
+      home: const RegisterPage(),
+    );
+  }
+}
+
+class Gift {
+  final String name;
+  final String emoji;
+  final int price;
+  final String rarity;
+  final Color color;
+
+  const Gift(this.name, this.emoji, this.price, this.rarity, this.color);
+}
+
+final List<Gift> gifts = List.generate(300, (i) {
+  const themes = <String>[
+    'Plush', 'Cosmic', 'Royal', 'Crystal', 'Neon',
+    'Ocean', 'Magic', 'Golden', 'Dream', 'Pixel'
+  ];
+  const objects = <String>[
+    'Frog', 'Star', 'Heart', 'Crown', 'Rocket', 'Moon',
+    'Duck', 'Cat', 'Gem', 'Cloud', 'Rose', 'Dragon',
+    'Planet', 'Rabbit', 'Trophy', 'Comet', 'Butterfly',
+    'Mushroom', 'Panda', 'Fox', 'Diamond', ' lantern',
+    'Whale', 'Cherry', 'Unicorn', 'Phoenix', 'Treasure',
+    'Snowflake', 'Cookie', 'Clover'
+  ];
+  const emojis = <String>[
+    '🐸','⭐','💖','👑','🚀','🌙','🦆','🐱','💎','☁️',
+    '🌹','🐉','🪐','🐰','🏆','☄️','🦋','🍄','🐼','🦊',
+    '💠','🏮','🐳','🍒','🦄','🔥','🎁','❄️','🍪','🍀'
+  ];
+  const colors = <Color>[
+    Color(0xFF56C7B5), Color(0xFF8A6BFF), Color(0xFFFF6FAE),
+    Color(0xFFFFC857), Color(0xFF4F9BFF)
+  ];
+  final theme = themes[i ~/ 30];
+  final objectIndex = i % objects.length;
+  final rarityIndex = i % 5;
+  final rarity = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный'][rarityIndex];
+  return Gift(
+    '$theme ${objects[objectIndex]} #${(i + 1).toString().padLeft(3, '0')}',
+    emojis[objectIndex],
+    25 + rarityIndex * 75 + (i % 7) * 5,
+    rarity,
+    colors[rarityIndex],
+  );
+});
+
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+
+  @override
+  State<RegisterPage> createState() => _RegisterPageState();
+}
+
+class _RegisterPageState extends State<RegisterPage> {
+  final nameController = TextEditingController();
+  final usernameController = TextEditingController();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    usernameController.dispose();
+    super.dispose();
+  }
+
+  void enter() {
+    final name = nameController.text.trim().isEmpty
+        ? 'Пользователь'
+        : nameController.text.trim();
+    final username = usernameController.text.trim().replaceAll('@', '');
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MainPage(
+          name: name,
+          username: username.isEmpty ? 'zexo_user' : username,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const LogoMark(size: 86),
+                const SizedBox(height: 18),
+                const Text('ZexoGramm',
+                    style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text('Твой новый мир общения',
+                    style: TextStyle(color: muted)),
+                const SizedBox(height: 32),
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Твоё имя',
+                    prefixIcon: Icon(Icons.person_outline),
+                    filled: true,
+                    fillColor: panel,
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: usernameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Имя пользователя',
+                    prefixIcon: Icon(Icons.alternate_email),
+                    filled: true,
+                    fillColor: panel,
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: enter,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: purple,
+                      padding: const EdgeInsets.all(16),
+                    ),
+                    child: const Text('Продолжить'),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Демонстрационная версия: аккаунт пока хранится только на устройстве.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MainPage extends StatefulWidget {
+  final String name;
+  final String username;
+
+  const MainPage({super.key, required this.name, required this.username});
+
+  @override
+  State<MainPage> createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  int tab = 0;
+  int stars = 2500;
+  final List<Gift> collection = [];
+
+  void buyGift(Gift gift) {
+    if (stars < gift.price) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Недостаточно тестовых Stars')),
+      );
+      return;
+    }
+    setState(() {
+      stars -= gift.price;
+      collection.add(gift);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Подарок «${gift.name}» добавлен в коллекцию')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      ChatsPage(name: widget.name),
+      StarsgrammPage(stars: stars, onBuy: buyGift),
+      ProfilePage(
+        name: widget.name,
+        username: widget.username,
+        collection: collection,
+      ),
+      SettingsPage(
+        stars: stars,
+        onAddStars: () => setState(() => stars += 500),
+        onLogout: () {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const RegisterPage()),
+            (route) => false,
+          );
+        },
+      ),
+    ];
+
+    return Scaffold(
+      body: SafeArea(child: pages[tab]),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: panel,
+        selectedIndex: tab,
+        onDestinationSelected: (value) => setState(() => tab = value),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'Чаты'),
+          NavigationDestination(icon: Icon(Icons.card_giftcard), label: 'Starsgramm'),
+          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Профиль'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Настройки'),
+        ],
+      ),
+    );
+  }
+}
+
+class ChatsPage extends StatelessWidget {
+  final String name;
+  const ChatsPage({super.key, required this.name});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          const Header(title: 'Сообщения'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Поиск',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: panel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                ChatTile(
+                  title: 'ZexoGramm',
+                  message: 'Добро пожаловать, $name!',
+                  emoji: 'Z',
+                  time: 'сейчас',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DemoChatPage(title: 'ZexoGramm'),
+                    ),
+                  ),
+                ),
+                ChatTile(
+                  title: 'Избранное',
+                  message: 'Личные заметки',
+                  emoji: '⭐',
+                  time: '',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const DemoChatPage(title: 'Избранное'),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Center(
+                  child: Text(
+                    'Это локальный прототип. Другие пользователи и серверные чаты ещё не подключены.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class ChatTile extends StatelessWidget {
+  final String title;
+  final String message;
+  final String emoji;
+  final String time;
+  final VoidCallback onTap;
+
+  const ChatTile({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.emoji,
+    required this.time,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        leading: CircleAvatar(
+          radius: 25,
+          backgroundColor: purple.withOpacity(.25),
+          child: Text(emoji,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(message, style: const TextStyle(color: muted)),
+        trailing: Text(time, style: const TextStyle(color: muted, fontSize: 11)),
+      );
+}
+
+class DemoChatPage extends StatefulWidget {
+  final String title;
+  const DemoChatPage({super.key, required this.title});
+
+  @override
+  State<DemoChatPage> createState() => _DemoChatPageState();
+}
+
+class _DemoChatPageState extends State<DemoChatPage> {
+  final controller = TextEditingController();
+  final messages = <String>['Добро пожаловать в ZexoGramm!'];
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(widget.title), backgroundColor: panel),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: messages.length,
+                itemBuilder: (_, i) => Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 9),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: purple.withOpacity(.28),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(messages[i]),
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        decoration: const InputDecoration(
+                          hintText: 'Сообщение',
+                          filled: true,
+                          fillColor: panel,
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        final value = controller.text.trim();
+                        if (value.isEmpty) return;
+                        setState(() {
+                          messages.add(value);
+                          controller.clear();
+                        });
+                      },
+                      icon: const Icon(Icons.send, color: purple),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class StarsgrammPage extends StatefulWidget {
+  final int stars;
+  final ValueChanged<Gift> onBuy;
+
+  const StarsgrammPage({super.key, required this.stars, required this.onBuy});
+
+  @override
+  State<StarsgrammPage> createState() => _StarsgrammPageState();
+}
+
+class _StarsgrammPageState extends State<StarsgrammPage> {
+  String search = '';
+  String filter = 'Все';
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = gifts.where((gift) {
+      final matchesSearch = gift.name.toLowerCase().contains(search.toLowerCase());
+      final matchesFilter = filter == 'Все' || gift.rarity == filter;
+      return matchesSearch && matchesFilter;
+    }).toList();
+
+    return Column(
+      children: [
+        Header(title: 'Starsgramm', trailing: '⭐ ${widget.stars}'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: TextField(
+            onChanged: (value) => setState(() => search = value),
+            decoration: InputDecoration(
+              hintText: 'Найти подарок',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: panel,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            children: ['Все', 'Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный']
+                .map((item) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: ChoiceChip(
+                        label: Text(item),
+                        selected: filter == item,
+                        onSelected: (_) => setState(() => filter = item),
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: GridView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: filtered.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: .82,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemBuilder: (_, i) => GiftCard(
+              gift: filtered[i],
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GiftDetails(
+                    gift: filtered[i],
+                    onBuy: () {
+                      widget.onBuy(filtered[i]);
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class GiftCard extends StatelessWidget {
+  final Gift gift;
+  final VoidCallback onTap;
+
+  const GiftCard({super.key, required this.gift, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: panel,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: gift.color.withOpacity(.35)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Center(
+                  child: Text(gift.emoji, style: const TextStyle(fontSize: 58)),
+                ),
+              ),
+              Text(gift.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(gift.rarity,
+                  style: TextStyle(color: gift.color, fontSize: 11)),
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  const Icon(Icons.star, color: gold, size: 17),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text('${gift.price}',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                  Icon(Icons.arrow_forward_ios, size: 13, color: gift.color),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class GiftDetails extends StatelessWidget {
+  final Gift gift;
+  final VoidCallback onBuy;
+
+  const GiftDetails({super.key, required this.gift, required this.onBuy});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Подарок'), backgroundColor: panel),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(gift.emoji, style: const TextStyle(fontSize: 110)),
+                const SizedBox(height: 20),
+                Text(gift.name,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text(gift.rarity, style: TextStyle(color: gift.color)),
+                const SizedBox(height: 18),
+                Text('⭐ ${gift.price}',
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onBuy,
+                    style: FilledButton.styleFrom(backgroundColor: purple),
+                    child: const Text('Получить подарок'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Покупка демонстрационная: Stars не имеют денежной стоимости, а NFT не выпускаются в блокчейне.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class ProfilePage extends StatelessWidget {
+  final String name;
+  final String username;
+  final List<Gift> collection;
+
+  const ProfilePage({
+    super.key,
+    required this.name,
+    required this.username,
+    required this.collection,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          const Header(title: 'Профиль'),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                const Center(child: LogoMark(size: 100)),
+                const SizedBox(height: 14),
+                Text(name,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
+                Text('@$username',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: muted)),
+                const SizedBox(height: 25),
+                Text(
+                  'Коллекция • ${collection.length}',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                if (collection.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'Пока нет подарков. Загляни в Starsgramm!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: muted),
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: collection.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      childAspectRatio: .9,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                    ),
+                    itemBuilder: (_, i) => Container(
+                      decoration: BoxDecoration(
+                        color: panel,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(collection[i].emoji,
+                              style: const TextStyle(fontSize: 34)),
+                          Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Text(
+                              collection[i].name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class SettingsPage extends StatelessWidget {
+  final int stars;
+  final VoidCallback onAddStars;
+  final VoidCallback onLogout;
+
+  const SettingsPage({
+    super.key,
+    required this.stars,
+    required this.onAddStars,
+    required this.onLogout,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          const Header(title: 'Настройки'),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: panel,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Баланс Starsgramm',
+                          style: TextStyle(color: muted)),
+                      const SizedBox(height: 8),
+                      Text('⭐ $stars',
+                          style: const TextStyle(
+                              fontSize: 28, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: onAddStars,
+                          icon: const Icon(Icons.add),
+                          label: const Text('+500 тестовых Stars'),
+                          style: FilledButton.styleFrom(backgroundColor: purple),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const ListTile(
+                  leading: Icon(Icons.workspace_premium, color: gold),
+                  title: Text('ZexoGramm Premium'),
+                  subtitle: Text('Скоро появится'),
+                ),
+                const Divider(color: muted),
+                const ListTile(
+                  leading: Icon(Icons.lock_outline),
+                  title: Text('Конфиденциальность'),
+                  subtitle: Text('Демонстрационный режим'),
+                ),
+                const ListTile(
+                  leading: Icon(Icons.info_outline),
+                  title: Text('О приложении'),
+                  subtitle: Text('ZexoGramm • тестовая версия'),
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: onLogout,
+                  icon: const Icon(Icons.logout),
+                  label: const Text('Выйти из аккаунта'),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Аккаунт, баланс и подарки пока работают локально. Сервер, реальные платежи и синхронизация ещё не подключены.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class Header extends StatelessWidget {
+  final String title;
+  final String? trailing;
+
+  const Header({super.key, required this.title, this.trailing});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+        child: Row(
+          children: [
+            const LogoMark(size: 38),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (trailing != null)
+              Text(
+                trailing!,
+                style: const TextStyle(color: gold, fontWeight: FontWeight.bold),
+              ),
+          ],
+        ),
+      );
+}
+
+class LogoMark extends StatelessWidget {
+  final double size;
+  const LogoMark({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * .32),
+          gradient: const LinearGradient(colors: [purple, blue]),
+          boxShadow: [
+            BoxShadow(
+              color: purple.withOpacity(.22),
+              blurRadius: 18,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Text(
+          'Z',
+          style: TextStyle(
+            fontSize: size * .62,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+          ),
+        ),
+      );
+}
