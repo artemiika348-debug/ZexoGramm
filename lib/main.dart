@@ -1,23 +1,19 @@
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-void main() => runApp(const ZexoGrammApp());
-
-const purple = Color(0xFF7867FF);
-const navy = Color(0xFF101A35);
-
-class Chat {
-  final String name;
-  final List<Message> messages = [];
-
-  Chat(this.name);
+void main() {
+  runApp(const ZexoGrammApp());
 }
 
-class Message {
-  final String text;
-  final DateTime time;
+const blue = Color(0xFF536DFF);
+const purple = Color(0xFF9B5CFF);
+const dark = Color(0xFF101329);
 
-  Message(this.text) : time = DateTime.now();
+class Chat {
+  Chat({required this.name, this.messages = const []});
+  String name;
+  List<String> messages;
 }
 
 class ZexoGrammApp extends StatelessWidget {
@@ -30,42 +26,43 @@ class ZexoGrammApp extends StatelessWidget {
       title: 'ZexoGramm',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: navy,
+        scaffoldBackgroundColor: dark,
+        textTheme: GoogleFonts.interTextTheme(
+          ThemeData.dark().textTheme,
+        ),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: purple,
+          seedColor: blue,
           brightness: Brightness.dark,
         ),
-        useMaterial3: true,
       ),
-      home: const ChatsScreen(),
+      home: const HomePage(),
     );
   }
 }
 
-class ChatsScreen extends StatefulWidget {
-  const ChatsScreen({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<ChatsScreen> createState() => _ChatsScreenState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> {
+class _HomePageState extends State<HomePage> {
   final List<Chat> chats = [];
-  String search = '';
+  final search = TextEditingController();
 
-  Future<void> createChat() async {
-    final controller = TextEditingController();
-
-    final name = await showDialog<String>(
+  void createChat() {
+    final name = TextEditingController();
+    showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF202440),
         title: const Text('Новый чат'),
         content: TextField(
-          controller: controller,
+          controller: name,
           autofocus: true,
           decoration: const InputDecoration(
             hintText: 'Имя собеседника',
-            prefixIcon: Icon(Icons.person),
           ),
         ),
         actions: [
@@ -75,9 +72,12 @@ class _ChatsScreenState extends State<ChatsScreen> {
           ),
           FilledButton(
             onPressed: () {
-              final value = controller.text.trim();
-              if (value.isNotEmpty) {
-                Navigator.pop(context, value);
+              if (name.text.trim().isNotEmpty) {
+                setState(() {
+                  chats.add(Chat(name: name.text.trim()));
+                });
+                Navigator.pop(context);
+                openChat(chats.last);
               }
             },
             child: const Text('Создать'),
@@ -85,32 +85,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
         ],
       ),
     );
-
-    controller.dispose();
-
-    if (name != null && name.trim().isNotEmpty) {
-      final chat = Chat(name.trim());
-
-      setState(() {
-        chats.insert(0, chat);
-      });
-
-      openChat(chat);
-    }
   }
 
   void openChat(Chat chat) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ConversationScreen(
+        builder: (_) => ChatPage(
           chat: chat,
-          onMessageSent: () {
-            setState(() {
-              chats.remove(chat);
-              chats.insert(0, chat);
-            });
-          },
+          onChanged: () => setState(() {}),
         ),
       ),
     );
@@ -119,275 +102,309 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final filtered = chats.where((chat) =>
-      chat.name.toLowerCase().contains(search.toLowerCase())
+      chat.name.toLowerCase().contains(search.text.toLowerCase())
     ).toList();
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: navy,
-        title: const Text(
-          'ZexoGramm',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        backgroundColor: dark,
+        title: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [blue, purple],
+                ),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Center(
+                child: Text(
+                  'Z',
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'ZexoGramm',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.settings_outlined),
             onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Поиск чатов'),
-                  content: TextField(
-                    autofocus: true,
-                    onChanged: (value) {
-                      setState(() => search = value);
-                    },
-                    decoration: const InputDecoration(
-                      hintText: 'Имя собеседника',
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        setState(() => search = '');
-                        Navigator.pop(context);
-                      },
-                      child: const Text('Закрыть'),
-                    ),
-                  ],
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsPage(),
                 ),
               );
             },
           ),
         ],
       ),
-      body: filtered.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.forum_outlined,
-                    size: 85,
-                    color: purple,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF171D3C),
+              dark,
+              Color(0xFF211637),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                controller: search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Поиск чатов',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white.withOpacity(0.08),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: BorderSide.none,
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Пока нет чатов',
-                    style: TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Создай свой первый чат!',
-                    style: TextStyle(color: Colors.white60),
-                  ),
-                  const SizedBox(height: 25),
-                  FilledButton.icon(
-                    onPressed: createChat,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Новый чат'),
-                  ),
-                ],
+                ),
               ),
-            )
-          : ListView.builder(
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final chat = filtered[index];
-                final last = chat.messages.isEmpty
-                    ? 'Начни переписку'
-                    : chat.messages.last.text;
-
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: purple,
-                    child: Text(
-                      chat.name[0].toUpperCase(),
-                      style: const TextStyle(fontSize: 21),
-                    ),
-                  ),
-                  title: Text(
-                    chat.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    last,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onTap: () => openChat(chat),
-                );
-              },
             ),
+            Expanded(
+              child: filtered.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.forum_outlined,
+                            size: 65,
+                            color: Colors.white38,
+                          ),
+                          const SizedBox(height: 15),
+                          const Text(
+                            'Пока нет чатов',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            'Создай свой первый чат',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.55),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final chat = filtered[index];
+                        return ListTile(
+                          onTap: () => openChat(chat),
+                          leading: CircleAvatar(
+                            radius: 25,
+                            backgroundColor: blue,
+                            child: Text(
+                              chat.name[0].toUpperCase(),
+                              style: const TextStyle(fontSize: 20),
+                            ),
+                          ),
+                          title: Text(
+                            chat.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Text(
+                            chat.messages.isEmpty
+                                ? 'Начни общение'
+                                : chat.messages.last,
+                            maxLines: 1,
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white38,
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: purple,
         onPressed: createChat,
-        child: const Icon(Icons.edit),
+        backgroundColor: blue,
+        child: const Icon(Icons.add),
       ),
     );
   }
 }
 
-class ConversationScreen extends StatefulWidget {
-  final Chat chat;
-  final VoidCallback onMessageSent;
-
-  const ConversationScreen({
+class ChatPage extends StatefulWidget {
+  const ChatPage({
     super.key,
     required this.chat,
-    required this.onMessageSent,
+    required this.onChanged,
   });
 
+  final Chat chat;
+  final VoidCallback onChanged;
+
   @override
-  State<ConversationScreen> createState() =>
-      _ConversationScreenState();
+  State<ChatPage> createState() => _ChatPageState();
 }
 
-class _ConversationScreenState extends State<ConversationScreen> {
+class _ChatPageState extends State<ChatPage> {
   final controller = TextEditingController();
-  final scrollController = ScrollController();
 
-  void sendMessage() {
-    final text = controller.text.trim();
-
-    if (text.isEmpty) return;
+  void send() {
+    final message = controller.text.trim();
+    if (message.isEmpty) return;
 
     setState(() {
-      widget.chat.messages.add(Message(text));
-      controller.clear();
+      widget.chat.messages.add(message);
     });
-
-    widget.onMessageSent();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scrollController.hasClients) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    scrollController.dispose();
-    super.dispose();
+    widget.onChanged();
+    controller.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final messages = widget.chat.messages;
-
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: navy,
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: purple,
-              child: Text(widget.chat.name[0].toUpperCase()),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(widget.chat.name)),
-          ],
-        ),
+        title: Text(widget.chat.name),
+        backgroundColor: dark,
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: messages.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Напиши первое сообщение 👋',
-                      style: TextStyle(color: Colors.white60),
-                    ),
-                  )
-                : ListView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: messages.length,
-                    itemBuilder: (context, index) {
-                      final message = messages[index];
-
-                      return Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          constraints: const BoxConstraints(
-                            maxWidth: 290,
-                          ),
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(13),
-                          decoration: BoxDecoration(
-                            color: purple,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                message.text,
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                '${message.time.hour.toString().padLeft(2, '0')}:${message.time.minute.toString().padLeft(2, '0')}',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF171D3C), dark],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: controller,
-                      minLines: 1,
-                      maxLines: 5,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => sendMessage(),
-                      decoration: InputDecoration(
-                        hintText: 'Сообщение...',
-                        filled: true,
-                        fillColor: const Color(0xFF1B294B),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(25),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 12,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: widget.chat.messages.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Здесь начнётся ваше общение',
+                        style: TextStyle(color: Colors.white54),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: widget.chat.messages.length,
+                      itemBuilder: (context, index) {
+                        return Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(13),
+                            constraints: const BoxConstraints(
+                              maxWidth: 280,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [blue, purple],
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Text(widget.chat.messages[index]),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        onSubmitted: (_) => send(),
+                        decoration: InputDecoration(
+                          hintText: 'Сообщение...',
+                          filled: true,
+                          fillColor: Colors.white.withOpacity(0.08),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(25),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  CircleAvatar(
-                    backgroundColor: purple,
-                    child: IconButton(
-                      onPressed: sendMessage,
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      onPressed: send,
                       icon: const Icon(Icons.send),
+                      style: IconButton.styleFrom(
+                        backgroundColor: blue,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Настройки'),
+        backgroundColor: dark,
+      ),
+      body: ListView(
+        children: const [
+          ListTile(
+            leading: Icon(Icons.person_outline),
+            title: Text('Профиль'),
+            subtitle: Text('Настройки профиля'),
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.palette_outlined),
+            title: Text('Оформление'),
+            subtitle: Text('Тёмная тема ZexoGramm'),
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.notifications_outlined),
+            title: Text('Уведомления'),
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.info_outline),
+            title: Text('О приложении'),
+            subtitle: Text('ZexoGramm 1.0.0'),
           ),
         ],
       ),
