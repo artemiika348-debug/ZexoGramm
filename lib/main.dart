@@ -6,7 +6,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: 'https://nbkblayrdfkipdvgtqzi.supabase.co',
     // Replace this placeholder with your Supabase Publishable key.
-    publishableKey: 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE',
+    publishableKey: 'sb_publishable_4Y0FR4bnWGpnQBGAnkoxiQ_CRHQaZDD',
   );
   runApp(const ZexoGrammApp());
 }
