@@ -1,6 +1,16 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const ZexoGrammApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: 'https://nbkblayrdfkipdvgtqzi.supabase.co',
+    publishableKey: 'sb_publishable_4Y0FR4bnWGpnQBGAnkoxiQ_CRHQaZDD',
+  );
+
+  runApp(const ZexoGrammApp());
+}
 
 const Color bg = Color(0xFF0B1024);
 const Color panel = Color(0xFF171F3D);
