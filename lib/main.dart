@@ -6,7 +6,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: 'https://nbkblayrdfkipdvgtqzi.supabase.co',
     // Replace this placeholder with your Supabase Publishable key.
-    publishableKey: 'sb_publishable_4Y0FR4bnWGpnQBGAnkoxiQ_CRHQaZDD',
+    publishableKey: 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE',
   );
   runApp(const ZexoGrammApp());
 }
@@ -18,59 +18,55 @@ const Color blue = Color(0xFF397BFF);
 const Color muted = Color(0xFF9AA6C8);
 const Color gold = Color(0xFFFFC857);
 
+final ValueNotifier<ThemeMode> appThemeMode = ValueNotifier(ThemeMode.dark);
+final ValueNotifier<Color> appAccentColor = ValueNotifier(const Color(0xFF815BFF));
+
 class ZexoGrammApp extends StatelessWidget {
   const ZexoGrammApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ZexoGramm',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: purple,
-          brightness: Brightness.dark,
-          surface: panel,
-        ),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: bg,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: false,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: panel,
-          hintStyle: const TextStyle(color: muted),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide(color: Colors.white.withOpacity(.06)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: purple, width: 1.4),
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: const Color(0xFF111832),
-          indicatorColor: purple.withOpacity(.25),
-          labelTextStyle: MaterialStateProperty.resolveWith((states) =>
-            TextStyle(fontSize: 11, fontWeight: states.contains(MaterialState.selected)
-              ? FontWeight.w700 : FontWeight.w500,
-              color: states.contains(MaterialState.selected) ? Colors.white : muted)),
+  ThemeData buildTheme(Brightness brightness, Color accent) {
+    final dark = brightness == Brightness.dark;
+    final surface = dark ? const Color(0xFF171F3D) : const Color(0xFFFFFFFF);
+    final background = dark ? const Color(0xFF0B1024) : const Color(0xFFF2F4FC);
+    return ThemeData(
+      brightness: brightness,
+      scaffoldBackgroundColor: background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: accent,
+        brightness: brightness,
+        surface: surface,
+      ),
+      useMaterial3: true,
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: dark ? Colors.white : const Color(0xFF15182A),
+        elevation: 0,
+      ),
+      cardColor: surface,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
         ),
       ),
-      home: const AuthGate(),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([appThemeMode, appAccentColor]),
+    builder: (context, _) => MaterialApp(
+      title: 'ZexoGramm',
+      debugShowCheckedModeBanner: false,
+      themeMode: appThemeMode.value,
+      theme: buildTheme(Brightness.light, appAccentColor.value),
+      darkTheme: buildTheme(Brightness.dark, appAccentColor.value),
+      home: const AuthGate(),
+    ),
+  );
 }
 
 class Gift {
@@ -83,7 +79,7 @@ class Gift {
   const Gift(this.name, this.emoji, this.price, this.rarity, this.color);
 }
 
-final List<Gift> gifts = List.generate(300, (i) {
+final List<Gift> gifts = List.generate(1000, (i) {
   const themes = <String>[
     'Plush', 'Cosmic', 'Royal', 'Crystal', 'Neon',
     'Ocean', 'Magic', 'Golden', 'Dream', 'Pixel'
@@ -92,7 +88,7 @@ final List<Gift> gifts = List.generate(300, (i) {
     'Frog', 'Star', 'Heart', 'Crown', 'Rocket', 'Moon',
     'Duck', 'Cat', 'Gem', 'Cloud', 'Rose', 'Dragon',
     'Planet', 'Rabbit', 'Trophy', 'Comet', 'Butterfly',
-    'Mushroom', 'Panda', 'Fox', 'Diamond', ' lantern',
+    'Mushroom', 'Panda', 'Fox', 'Diamond', 'Lantern',
     'Whale', 'Cherry', 'Unicorn', 'Phoenix', 'Treasure',
     'Snowflake', 'Cookie', 'Clover'
   ];
@@ -105,13 +101,18 @@ final List<Gift> gifts = List.generate(300, (i) {
     Color(0xFF56C7B5), Color(0xFF8A6BFF), Color(0xFFFF6FAE),
     Color(0xFFFFC857), Color(0xFF4F9BFF)
   ];
-  final theme = themes[i ~/ 30];
+  final theme = themes[i ~/ 100];
   final objectIndex = i % objects.length;
   final rarityIndex = i % 5;
   final rarity = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный'][rarityIndex];
   return Gift(
     '$theme ${objects[objectIndex]} #${(i + 1).toString().padLeft(3, '0')}',
     emojis[objectIndex],
+    i >= 999 ? 10000000 :
+    i >= 998 ? 5000000 :
+    i >= 997 ? 2000000 :
+    i >= 996 ? 1200000 :
+    i >= 990 ? 500000 :
     25 + rarityIndex * 75 + (i % 7) * 5,
     rarity,
     colors[rarityIndex],
@@ -323,6 +324,8 @@ class _MainPageState extends State<MainPage> {
       SettingsPage(
         stars: stars,
         onAddStars: () => setState(() => stars += 500),
+        onThemeChanged: (mode) => appThemeMode.value = mode,
+        onAccentChanged: (color) => appAccentColor.value = color,
         onLogout: () async {
           try {
             await Supabase.instance.client.auth.signOut();
@@ -582,7 +585,7 @@ class _StarsgrammPageState extends State<StarsgrammPage> {
 
     return Column(
       children: [
-        Header(title: 'Starsgramm', trailing: '⭐ ${widget.stars}'),
+        Header(title: 'Подарки', trailing: '⭐ ${widget.stars}'),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           child: TextField(
@@ -837,12 +840,16 @@ class ProfilePage extends StatelessWidget {
 class SettingsPage extends StatelessWidget {
   final int stars;
   final VoidCallback onAddStars;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  final ValueChanged<Color> onAccentChanged;
   final VoidCallback onLogout;
 
   const SettingsPage({
     super.key,
     required this.stars,
     required this.onAddStars,
+    required this.onThemeChanged,
+    required this.onAccentChanged,
     required this.onLogout,
   });
 
@@ -880,6 +887,43 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text('Внешний вид', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                ValueListenableBuilder<ThemeMode>(
+                  valueListenable: appThemeMode,
+                  builder: (context, mode, _) => Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Тема приложения', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 8, children: [
+                          ChoiceChip(label: const Text('Системная'), selected: mode == ThemeMode.system, onSelected: (_) => onThemeChanged(ThemeMode.system)),
+                          ChoiceChip(label: const Text('Светлая'), selected: mode == ThemeMode.light, onSelected: (_) => onThemeChanged(ThemeMode.light)),
+                          ChoiceChip(label: const Text('Тёмная'), selected: mode == ThemeMode.dark, onSelected: (_) => onThemeChanged(ThemeMode.dark)),
+                        ]),
+                        const SizedBox(height: 14),
+                        const Text('Цвет оформления', style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        ValueListenableBuilder<Color>(
+                          valueListenable: appAccentColor,
+                          builder: (context, selected, _) => Wrap(spacing: 12, children: const [
+                            Color(0xFF815BFF), Color(0xFF397BFF), Color(0xFFFF4F9A),
+                            Color(0xFF00A88F), Color(0xFFFF9F43), Color(0xFF8A9AAE),
+                          ].map((color) => GestureDetector(
+                            onTap: () => onAccentChanged(color),
+                            child: Container(
+                              width: 34, height: 34,
+                              decoration: BoxDecoration(color: color, shape: BoxShape.circle,
+                                border: Border.all(color: selected == color ? Colors.white : Colors.transparent, width: 3)),
+                            ),
+                          )).toList()),
+                        ),
+                      ]),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
